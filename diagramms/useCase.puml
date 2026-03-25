@@ -1,0 +1,92 @@
+@startuml
+
+left to right direction
+
+actor "Utilisateur" as User
+actor "Administrateur" as Admin
+actor "Worker Queue" as Queue
+
+rectangle "API E-commerce (Laravel + Sanctum)" {
+
+    package "Authentification (User + personal_access_tokens)" {
+        (S'inscrire) as Register
+        (Se connecter\nCréer token Sanctum) as Login
+        (Se déconnecter\nRévoquer token) as Logout
+        (Consulter mon profil) as Profile
+    }
+
+    package "Catalogue (Category + Product)" {
+        (Lister les produits) as ListProducts
+        (Voir détails produit) as ShowProduct
+        (Filtrer produits par catégorie) as FilterByCategory
+    }
+
+    package "Panier (Cart)" {
+        (Ajouter produit au panier) as AddToCart
+        (Modifier quantité panier) as UpdateCartQty
+        (Supprimer produit du panier) as RemoveFromCart
+        (Consulter mon panier) as ViewCart
+    }
+
+    package "Commande (Order + OrderItem)" {
+        (Passer commande) as Checkout
+        (Créer commande et lignes) as CreateOrder
+        (Vider le panier) as ClearCart
+        (Mettre à jour stock produits) as UpdateStock
+        (Envoyer email de confirmation) as SendEmail
+    }
+
+    package "Administration" {
+        (Créer produit) as CreateProduct
+        (Modifier produit) as UpdateProduct
+        (Supprimer produit) as DeleteProduct
+        (Créer catégorie) as CreateCategory
+        (Modifier catégorie) as UpdateCategory
+        (Supprimer catégorie) as DeleteCategory
+        (Consulter liste commandes) as ListOrders
+    }
+
+    package "Queue" {
+        (Traiter job mise à jour stock) as StockJob
+        (Traiter job email confirmation) as MailJob
+    }
+}
+
+User --> Register
+User --> Login
+User --> Logout
+User --> Profile
+User --> ListProducts
+User --> ShowProduct
+User --> FilterByCategory
+User --> AddToCart
+User --> UpdateCartQty
+User --> RemoveFromCart
+User --> ViewCart
+User --> Checkout
+
+Admin --> CreateProduct
+Admin --> UpdateProduct
+Admin --> DeleteProduct
+Admin --> CreateCategory
+Admin --> UpdateCategory
+Admin --> DeleteCategory
+Admin --> ListOrders
+
+Checkout .> CreateOrder : <<include>>
+Checkout .> ClearCart : <<include>>
+Checkout .> UpdateStock : <<include>>
+Checkout .> SendEmail : <<include>>
+
+UpdateStock .> StockJob : <<include>>
+SendEmail .> MailJob : <<include>>
+
+Queue --> StockJob
+Queue --> MailJob
+
+note bottom of Login
+Token stocke dans
+personal_access_tokens
+end note
+
+@enduml

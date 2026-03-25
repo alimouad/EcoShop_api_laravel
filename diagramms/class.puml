@@ -1,0 +1,89 @@
+@startuml
+
+hide methods
+hide stereotypes
+skinparam classAttributeIconSize 0
+
+class User {
+	+id: bigint
+	+full_name: string
+	+email: string
+	+password: string
+	+role: string
+	+email_verified_at: timestamp?
+	+remember_token: string?
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class PersonalAccessToken {
+	+id: bigint
+	+tokenable_type: string
+	+tokenable_id: bigint
+	+name: text
+	+token: string(64)
+	+abilities: text?
+	+last_used_at: timestamp?
+	+expires_at: timestamp?
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class Category {
+	+id: bigint
+	+name: string
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class Product {
+	+id: bigint
+	+category_id: bigint
+	+name: string
+	+description: text?
+	+price: decimal(10,2)
+	+stock: unsigned int
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class Cart {
+	+id: bigint
+	+user_id: bigint
+	+product_id: bigint
+	+quantity: unsigned int
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class Order {
+	+id: bigint
+	+user_id: bigint
+	+status: string
+	+total_amount: decimal(12,2)
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+class OrderItem {
+	+id: bigint
+	+order_id: bigint
+	+product_id: bigint
+	+quantity: unsigned int
+	+unit_price: decimal(10,2)
+	+created_at: timestamp
+	+updated_at: timestamp
+}
+
+User "1" -- "0..*" Cart : hasMany
+Product "1" -- "0..*" Cart : hasMany
+
+User "1" -- "0..*" Order : hasMany
+Category "1" -- "0..*" Product : hasMany
+
+Order "1" -- "0..*" OrderItem : contains
+Product "1" -- "0..*" OrderItem : appears in
+
+User "1" -- "0..*" PersonalAccessToken : tokenable
+
+@enduml
